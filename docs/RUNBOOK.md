@@ -30,7 +30,7 @@ the whole point of this addon on day one.
 ## The in-game loop
 
 1. `pwsh Tools/deploy.ps1` (`-AddOnsPath` for another flavour).
-2. In game: `/console scriptErrors 1` once (errors are off by default), BugSack recommended.
+2. In game: `/console scriptErrors 1` once (errors are off by default); Bugsy keeps them.
 3. `/reload`, then `/altsync` — it prints version, schema and counts.
 
 ## The audit procedure (#95)
@@ -176,8 +176,7 @@ fresh only on a fresh live install.
 ## Stress test (2026-10-19): the launch dress rehearsal
 
 Blizzard's stress test runs on the **live** client (`_forever_`, build 1.60.1.70245), so it rehearses
-day one for real (#13). 70245 is older than the beta's measured build: the addon says once at login
-that it "is not the measured build", which is expected. Between the 70245 and 70450 API dumps only
+day one for real (#13). Between the 70245 and 70450 API dumps only
 voice chat, Discord, LFG, mail and a few unrelated functions changed, nothing AltStableSync calls.
 
 Below, `<beta>` is `C:\Program Files (x86)\World of Warcraft\_classic_beta_` and `<live>` is
@@ -196,8 +195,8 @@ and keep them closed until the step ends.
 2. **Transfer**, for each live account, dry run first:
    `pwsh Tools/Transfer-Profiles.ps1 -From "<beta>\WTF\Account\<id>" -To "<live>\WTF\Account\<id>" -WhatIf`
    then the same without `-WhatIf`.
-3. **Deploy** the addon and the probe (#85, a ForeverProbe module; `..\ForeverProbe` must be
-   checked out):
+3. **Deploy** the addon and the probe (#85, a ForeverProbe module, through the `..\ForeverProbe`
+   checkout's own `deploy.ps1 -Module`):
    `pwsh Tools/deploy.ps1 -AddOnsPath "<live>\Interface\AddOns"`
    `pwsh Tools/deploy-probe.ps1 -AddOnsPath "<live>\Interface\AddOns"`
 4. **The launch gate, as a procedure.** On the first character: `/console scriptErrors 1`, then

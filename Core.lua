@@ -137,11 +137,6 @@ local function HoldsCharMacro(modules)
     return false
 end
 
--- The client build docs/forever-api-notes.md was measured on. A different
--- build says so once at login (see the client-update skill).
-local MEASURED_ON_BUILD = "71037"
-ASS.MEASURED_ON_BUILD = MEASURED_ON_BUILD
-
 -- The DB fields that must be tables. One list serves both the validation and
 -- the defaults, so a new field can't get a default without a type check.
 local DB_TABLES = { "presets", "backups" }
@@ -360,18 +355,6 @@ local function InitSavedVariables()
 end
 
 ------------------------------------------------------------
--- Build check
-------------------------------------------------------------
-
-local function CheckBuild()
-    if not GetBuildInfo then return end
-    local _, build = GetBuildInfo()
-    if not build or build == MEASURED_ON_BUILD then return end
-    Print("client build " .. tostring(build) .. " is not the measured build "
-        .. MEASURED_ON_BUILD .. " - sync behaviour on this build is unverified.")
-end
-
-------------------------------------------------------------
 -- Slash command
 ------------------------------------------------------------
 
@@ -435,13 +418,10 @@ SlashCmdList.ALTSTABLESYNC = SlashHandler
 
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
-frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
         self:UnregisterEvent("ADDON_LOADED")
         if not InitSavedVariables() then Print("disabled: " .. ASS.disabled) end
-    elseif event == "PLAYER_LOGIN" then
-        CheckBuild()
     end
 end)
 
@@ -449,6 +429,5 @@ end)
 ASS._test = {
     Validate = Validate,
     InitSavedVariables = InitSavedVariables,
-    CheckBuild = CheckBuild,
     frame = frame,
 }

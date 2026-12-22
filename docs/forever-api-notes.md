@@ -4,8 +4,8 @@ Facts **measured on the client** that this addon depends on. Declared shapes com
 (`C:\Projects\WoW\References\Forever\api\forever-api-<version>.<build>.md`); addon-agnostic findings belong in the
 canonical `C:\Projects\WoW\References\Docs\PORTING-TBC-TO-FOREVER.md`, not here.
 
-`MEASURED_ON_BUILD` in `Core.lua` names the build this file describes: **70450**. The 70245 measurements below were
-re-checked on each later build (see the `## Build` sections, newest first).
+Each measurement names its build. The 70245 ones were re-checked on the later builds that have a
+`## Build` section (newest first). Only an Interface bump re-checks them now (the client-update skill).
 
 ## Declared on 70235 (from the dump; the documented surface of 70245 is identical)
 
@@ -177,7 +177,7 @@ so it covers all of them.
 | `local E=C_EncodingUtil ... print(#s,t.s,t.a)` | `16 1 x` | yes, round trip intact |
 
 **Verdict:** nothing this addon depends on changed. The macro cursor round trip wasn't re-run on
-this build. `MEASURED_ON_BUILD` is now 71037.
+this build.
 
 ## Build 1.60.1.70450 (2026-10-18) - client update, re-checked by hand
 
@@ -206,7 +206,7 @@ the diff below runs straight from 70338, so it covers both.
 | `for s=1,120 do if GetActionInfo(s)=="macro" then print(s,GetActionInfo(s)) print(GetActionText(s)) PickupAction(s) print(GetCursorInfo()) PlaceAction(s) return end end print("no macro")` (account macro `Defias`, no spell) | `5 macro 2`; `Defias`; `macro 2` | yes: no third value, and the cursor gives the real index |
 | `local E=C_EncodingUtil local s=E.EncodeBase64(E.CompressString(E.SerializeCBOR({s=1,a="x"}))) local t=E.DeserializeCBOR(E.DecompressString(E.DecodeBase64(s))) print(#s,t.s,t.a)` | `16 1 x` | yes, round trip intact |
 
-**Verdict:** nothing this addon depends on changed. `MEASURED_ON_BUILD` is now 70450.
+**Verdict:** nothing this addon depends on changed.
 
 ## Build 1.60.1.70338 (2026-10-11) - client update, covered by in-game use
 
@@ -222,7 +222,7 @@ loadouts on hunters, including keys under Character bindings (#52: pet keys save
 loaded on the other); catalog sync between the two accounts; and the `/syncprobe pet` runs in the
 "Pet bar (#47)" section (action and pet-bar cursor round trips, spellbook pickup).
 
-**Verdict:** nothing this addon depends on changed. `MEASURED_ON_BUILD` is now 70338.
+**Verdict:** nothing this addon depends on changed.
 
 ## Build 1.60.1.70334 (2026-10-10) - client update, re-checked by hand
 
@@ -246,7 +246,7 @@ global this addon calls is still in the dump.
 Also on this build (owner, 2026-10-10): #7's switch to character keybindings, the two-step wizard and
 its full-exit check (PR #50).
 
-**Verdict:** nothing this addon depends on changed. `MEASURED_ON_BUILD` is now 70334.
+**Verdict:** nothing this addon depends on changed.
 
 ## Build 1.60.1.70291 (2026-10-08) - client update, re-checked by hand
 
@@ -278,7 +278,7 @@ The client was built on Oct 7, 2026, interface 16001.
   - Like the project ID, **the region is never a flavour key or a migration trigger.**
 - The two-account Link rehearsal for PR #36 ran on this build the same evening. Battle.net messaging, the Link store file and the catalog file all worked.
 
-**Verdict:** nothing this addon depends on changed. `MEASURED_ON_BUILD` is now 70291.
+**Verdict:** nothing this addon depends on changed.
 
 **Profession spells are outside the class skill lines** (owner, 2026-10-09, level-18 warlock; #46/#48):
 Enchanting 7411, Tailoring 3909, Disenchant 13262, First Aid 3273, Cooking 2550 are **not** in the

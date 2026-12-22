@@ -45,7 +45,7 @@ standalone, `## OptionalDeps: AltStable`, with a sidebar tab when AltStable is p
 The canonical, addon-agnostic Forever porting guide is
 `C:\Projects\WoW\References\Docs\PORTING-TBC-TO-FOREVER.md`; the API dump is
 `C:\Projects\WoW\References\Forever\api\forever-api-<version>.<build>.md`. Addon-specific measurements go in
-`docs/forever-api-notes.md`. `MEASURED_ON_BUILD` in `Core.lua` names the build they describe.
+`docs/forever-api-notes.md`, each with its build. The addon records and announces no build (#124).
 
 ## The safety rules (non-negotiable)
 
@@ -95,7 +95,7 @@ Lua files at the repo root, loaded in the order listed in `AltStableSync.toc` (o
 land).
 
 - `Libs/LibGlass-1.0/` — the glass material, a `.pkgmeta` external pinned to a tag, **gitignored**,
-  deployed from `..\LibGlass` by `Tools/deploy.ps1`. Material changes are LibGlass PRs, never edits
+  deployed at that pin by `Tools/deploy.ps1`. Material changes are LibGlass PRs, never edits
   here; never edit `..\LibGlass` from this repo's session.
 - `Libs/LibStub/` — vendored, although LibGlass's XML brings its own, so the addon doesn't depend
   on LibGlass's load order to find LibStub. LibStub's version guard makes the second copy a no-op.
@@ -147,11 +147,14 @@ No build step. The Lua 5.1 toolchain is at `C:\Program Files (x86)\Lua\5.1\` (`l
 ## Deploying for in-game testing
 
 ```
-pwsh Tools/deploy.ps1                                    # beta (_classic_beta_)
+pwsh Tools/deploy.ps1                                    # live (_forever_)
+pwsh Tools/deploy.ps1 -SiblingLibs                       # ..\LibGlass and ..\LibAccountSync as they are
 pwsh Tools/deploy.ps1 -AddOnsPath "<flavour>\Interface\AddOns"
 ```
 
-Calls LibGlass's own deploy first, then copies the addon additively (`robocopy /E`), excluding
+Takes LibGlass and LibAccountSync at their `.pkgmeta` pins (the shared `Use-LibAt.ps1`), what the
+release ships. A set `$env:LIBGLASS` or `$env:LIBACCOUNTSYNC` wins, and a pin that can't be resolved
+deploys nothing. Calls the libraries' own deploys first, then copies the addon additively (`robocopy /E`), excluding
 `Tools/`, `tests/`, `docs/` and dot-entries, and substitutes `@project-version@` in the **deployed
 copy only**. Never commit a literal version over that keyword. Then `/reload` in game. See
 `docs/RUNBOOK.md`.

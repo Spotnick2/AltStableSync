@@ -11,8 +11,8 @@ exception named in the preview or the report.** The plan was reviewed with Codex
 in three rounds to consensus (2026-10-29/30); `docs/DESIGN.md` "Review record" has the summary.
 
 Facts met on the way, not fixed here:
-- **Build 70532 exists** (`References\Forever\api`, the `wow-ui-source` clone); `MEASURED_ON_BUILD` is
-  70450. The in-game checks below run on 70532. The bump is the `client-update` skill's job.
+- **Build 70532 exists** (`References\Forever\api`, the `wow-ui-source` clone); the measured
+  facts were last re-checked on 70450. The in-game checks below run on 70532.
 - **Action-bar toggles are a server-mirrored mask.** Blizzard's Settings code
   (`wow-ui-source/Interface/AddOns/Blizzard_SettingsDefinitions_Frame/ActionBars.lua:13-24`, 70532)
   caches it for 10 s because the client "will send an outdated mask to the server and clear out values

@@ -56,6 +56,10 @@ local ok, err = pcall(function()
     session("c", "case", "c", "70245", 18, las)       -- the project only, 1 -> 18 (measured on the beta)
     session("d", "case", "d", "70338", 18, las)       -- both
     session("e", "case", "e", "99999", 18, las)       -- a build nobody measured
+    -- ... in a release and in an unpackaged copy, and on a /reload: no build line (#124).
+    session("f", "case", "f", "99999", 18, las, "v1.0.1")
+    session("g", "case", "g", "99999", 18, las, "@project" .. "-version@")
+    session("h", "case", "h", "99999", 18, las, "dev", "reload")
 end)
 cleanup()
 check("no error running the sessions", ok, tostring(err))

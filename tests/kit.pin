@@ -1,4 +1,5 @@
 # WowTestKit for these tests: the commit, and the client build to test against.
-sha=b55711d0bb120a889e706718b1e567f7c93643a3
+# The build moves only at an Interface bump, or when a test needs a newer one's data.
+sha=d6b3190a6015b30bb140ab5692778726598fa993
 build=71037
 api=2
