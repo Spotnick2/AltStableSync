@@ -2,7 +2,7 @@
 -- flavour_session.lua - one client session for test_flavour.lua (#11, A42)
 --
 --   lua tests/flavour_session.lua seed <lasPath>
---   lua tests/flavour_session.lua case <name> <build> <project> <lasPath>
+--   lua tests/flavour_session.lua case <name> <build> <project> <lasPath> [<version> [reload]]
 --
 -- A fresh process is a fresh client: LibStub, the library's state, timers,
 -- WOW_PROJECT_ID and frames all start new. The session loads the saved store
@@ -25,7 +25,7 @@ if mode == "seed" then
 elseif mode == "case" then
     name, build, project, lasPath = arg[2], arg[3], tonumber(arg[4]), arg[5]
 else
-    error("usage: flavour_session.lua seed <lasPath> | case <name> <build> <project> <lasPath>", 0)
+    error("usage: flavour_session.lua seed <lasPath> | case <name> <build> <project> <lasPath> [<version> [reload]]", 0)
 end
 assert(lasPath and build and project, "missing arguments")
 
@@ -38,6 +38,8 @@ local G = WoW.game
 WoW.reset()
 WoW.build = build
 WOW_PROJECT_ID = project
+if arg[6] then WoW.metadata.AltStableSync.Version = arg[6] end
+local reload = arg[7] == "reload"
 -- Battle.net "connected, no friends", as in test_link_lib.lua.
 function GetCurrentRegion() return 1 end
 function UnitName() return "Karuzo" end
@@ -188,7 +190,7 @@ for _, f in ipairs(TocFiles("Plugins/Link/AltStableSyncLink.toc")) do
 end
 WoW.fire("ADDON_LOADED", "AltStableSyncLink")
 WoW.fire("PLAYER_LOGIN")
-WoW.fire("PLAYER_ENTERING_WORLD", true, false)
+WoW.fire("PLAYER_ENTERING_WORLD", not reload, reload)   -- isInitialLogin, isReloadingUi
 pump(15)
 
 local A = AltStableSync
@@ -233,13 +235,10 @@ check(name .. ": AltStableSyncDB unchanged", okDB, whyDB)
 local okChar, whyChar = deepEqual(AltStableSyncChar, wantChar, "Char")
 check(name .. ": AltStableSyncChar unchanged", okChar, whyChar)
 check(name .. ": the LibAccountSync store kept", type(AltStableSyncLAS) == "table" and next(AltStableSyncLAS) ~= nil)
--- Chat: nothing but the build warning, off the measured build.
-local other = {}
-for _, l in ipairs(WoW.chatLines) do
-    if not l:find("is not the measured build", 1, true) then other[#other + 1] = l end
-end
-eq(name .. ": nothing else said", table.concat(other, " | "), "")
-local warned = table.concat(WoW.chatLines, "\n"):find("is not the measured build", 1, true) ~= nil
-eq(name .. ": the build warning only off " .. A.MEASURED_ON_BUILD, warned, build ~= A.MEASURED_ON_BUILD)
+-- Chat: nothing at all, on any build (#124), a zone change included.
+WoW.fire("PLAYER_ENTERING_WORLD", false, false)
+pump(1)
+eq(name .. ": nothing said", table.concat(WoW.chatLines, " | "), "")
+eq(name .. ": nothing printed", table.concat(WoW.chat, " | "), "")
 
 finishWith("flavour " .. name, "FLAVOUR-SESSION-PASSED " .. name)

@@ -14,6 +14,7 @@
   binding context, never the gamepad's, and the check before switching to character keybindings
   covers the gamepad's bindings too. An earlier version's backup leaves the keys it changed as they
   are, and says so.
+- **No more "not the measured build" line at login** (#124). It said nothing you could act on.
 - **Previews say more** (audit #95). A load or restore that saves your keybindings says so, and
   that every key change in memory is saved with them. A spell replaced by another rank of itself
   shows the ranks. A restore names the macros it keeps. A slot the loadout has empty that holds

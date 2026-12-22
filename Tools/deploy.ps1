@@ -3,18 +3,29 @@
 
     Usage:
         pwsh Tools/deploy.ps1
+        pwsh Tools/deploy.ps1 -SiblingLibs     # with ..\LibGlass and ..\LibAccountSync as they are
         pwsh Tools/deploy.ps1 -AddOnsPath "D:\Games\WoW\<flavour>\Interface\AddOns"
 
     The default is the live client (_forever_); the folder exists only after the
     first launch. The closed beta (_classic_beta_) is no longer a target.
 
-    LibGlass-1.0 is the embedded external (.pkgmeta). For a dev copy this
-    script hands that job to the LibGlass checkout's own deploy.ps1, FIRST
-    ($env:LIBGLASS, else ..\LibGlass), which checks the checkout and may refuse.
+    LibGlass-1.0 and LibAccountSync-1.0 are the embedded externals (.pkgmeta).
+    For a dev copy this script hands that job to each library checkout's own
+    deploy.ps1, FIRST, which checks the checkout and may refuse.
+
+    Which checkouts (#126): each library at its .pkgmeta pin, what the release
+    ships. The shared Use-LibAt.ps1 -Pin -KeepSet makes clean cached copies at
+    the pins and prints each one's commit; with -PassThru it sets nothing in the
+    session. A variable already set wins ($env:LIBGLASS, $env:LIBACCOUNTSYNC), so
+    Use-LibAt.ps1 -Lib LibGlass -PR <n> -Deploy deploys that pull request. If a
+    pin can't be resolved, nothing is deployed. -SiblingLibs skips the pins, to
+    try local library work: each library is then its variable, else the sibling
+    checkout, on whatever branch it is.
 #>
 
 param(
-    [string]$AddOnsPath = "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns"
+    [string]$AddOnsPath = "C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns",
+    [switch]$SiblingLibs
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,12 +40,33 @@ if (-not (Test-Path $AddOnsPath)) {
 
 $dest = Join-Path $AddOnsPath $Addon
 
-$parent = Split-Path -Parent $RepoRoot
-$glassRoot = if ($env:LIBGLASS) { $env:LIBGLASS } else { Join-Path $parent "LibGlass" }
+# Each library must come back from Use-LibAt.ps1, or the deploy stops here:
+# never a silent sibling. Only -SiblingLibs reads the sibling checkouts.
+if ($SiblingLibs) {
+    $parent = Split-Path -Parent $RepoRoot
+    $glassRoot = if ($env:LIBGLASS) { $env:LIBGLASS } else { Join-Path $parent "LibGlass" }
+    $lasRoot = if ($env:LIBACCOUNTSYNC) { $env:LIBACCOUNTSYNC } else { Join-Path $parent "LibAccountSync" }
+} else {
+    $useLibAt = "C:\Projects\WoW\References\Tools\Use-LibAt.ps1"
+    Write-Host "Libraries at their .pkgmeta pins (-SiblingLibs for the sibling checkouts):" -ForegroundColor Cyan
+    $libs = $null
+    try {
+        $global:LASTEXITCODE = 0
+        $libs = & $useLibAt -Repo $RepoRoot -Pin -KeepSet -PassThru |
+            Where-Object { $_ -is [Collections.IDictionary] } | Select-Object -Last 1
+        if ($LASTEXITCODE -ne 0) { $libs = $null }
+    } catch {
+        Write-Host $_.Exception.Message -ForegroundColor Red
+    }
+    $missing = @("LIBGLASS", "LIBACCOUNTSYNC") | Where-Object { -not ($libs -and $libs[$_]) }
+    if ($missing) {
+        throw "the libraries' pins could not be resolved by $useLibAt (no $($missing -join ', ')); nothing was deployed (-SiblingLibs deploys the sibling checkouts)"
+    }
+    $glassRoot, $lasRoot = $libs["LIBGLASS"], $libs["LIBACCOUNTSYNC"]
+}
 if (-not (Test-Path -LiteralPath (Join-Path $glassRoot "Tools\deploy.ps1"))) {
     throw "LibGlass checkout not found at $glassRoot (clone github.com/Spotnick2/LibGlass there, or set `$env:LIBGLASS)"
 }
-$lasRoot = if ($env:LIBACCOUNTSYNC) { $env:LIBACCOUNTSYNC } else { Join-Path $parent "LibAccountSync" }
 if (-not (Test-Path -LiteralPath (Join-Path $lasRoot "Tools\deploy.ps1"))) {
     throw "LibAccountSync checkout not found at $lasRoot (clone github.com/Spotnick2/LibAccountSync there, or set `$env:LIBACCOUNTSYNC)"
 }

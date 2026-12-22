@@ -100,13 +100,10 @@ function WoW.type(box, t)
     if box._scripts.OnTextChanged then box._scripts.OnTextChanged(box, true) end
 end
 
--- Focus (the core has none).
+-- Focus as a plain flag (the core's fires the focus scripts).
 function Methods.SetFocus(w) w._focus = true end
 function Methods.ClearFocus(w) w._focus = false end
 function Methods.HasFocus(w) return w._focus end
-
--- RegisterForClicks is kept as given (the core's _clicks is SetMouseClickEnabled's).
-function Methods.RegisterForClicks(w, ...) w._registeredClicks = { ... } end
 
 -- HookScript is kept apart from the frame's own script: test_minimap and
 -- test_taint prove the addon HOOKS the Minimap's OnSizeChanged rather than
@@ -119,10 +116,8 @@ function Methods.HookScript(w, name, fn)
     return true
 end
 
--- Layout the panel reads (the core has no measuring).
+-- Layout the panel reads: one line's height, whatever the text (the core's follows the wrap).
 function Methods.GetStringHeight() return 12 end
-function Methods.GetVerticalScrollRange() return 0 end
-function Methods.GetVerticalScroll() return 0 end
 
 ------------------------------------------------------------
 -- C_EncodingUtil (declared on 70245; the real round trip is measured in

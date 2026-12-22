@@ -336,17 +336,6 @@ do
     eq("other addon: no init", AltStableSyncDB, nil)
 end
 
--- Build check: silent on the measured build, warns once on another.
-do
-    load(nil, nil)
-    WoW.fire("PLAYER_LOGIN")
-    check("measured build: silent", not anyLine("not the measured build"))
-    load(nil, nil)
-    WoW.build = "99999"
-    WoW.fire("PLAYER_LOGIN")
-    check("other build: warns", anyLine("99999 is not the measured build"))
-end
-
 -- Slash command.
 do
     local A = load(nil, nil)

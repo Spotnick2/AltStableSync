@@ -1,6 +1,6 @@
 ---
 name: client-update
-description: Handle a new WoW Forever client build for AltStableSync - check the newest API dump in C:\Projects\WoW\References\Forever\api against what this addon calls, re-verify the measured behaviour that sync depends on, and prepare the MEASURED_ON_BUILD bump PR. Use when the owner says there is a new build/API bump, "apidump done", "new api build", or the addon's login warning names a build other than MEASURED_ON_BUILD.
+description: Handle a new WoW Forever client build for AltStableSync - check the newest API dump in C:\Projects\WoW\References\Forever\api against what this addon calls, and at an Interface bump re-verify the measured behaviour that sync depends on and record it. Use when the owner says there is a new build/API bump, "apidump done" or "new api build".
 version: 1.0.0
 allowed-tools: [Bash, Read, Edit, Write, Grep, Glob]
 ---
@@ -11,16 +11,25 @@ The dump, its conversion and the diff are shared by every project: run the `fore
 skill (`C:\Projects\WoW\.claude\skills\forever-api-dump\SKILL.md`) first. This skill covers what
 is specific to AltStableSync.
 
+**Which of the two is it?** `GetBuildInfo()`'s 4th value, the Interface, decides (the root
+`CLAUDE.md`, "Forever API reference and new client builds"):
+- **The same Interface:** the build is a diff. Do step 3 only. No hit: nothing to do here, no PR. A
+  hit: an issue to verify that name, and `tests/kit.pin`'s `build=` moves only if verifying it needs
+  the build's kit data.
+- **A new Interface:** steps 3 to 5, even when the diff is empty.
+
+The addon itself records and announces no build (#124).
+
 ## Who does what
 
 | Step | Who | What |
 |---|---|---|
 | 1-2. Dump, convert, diff | owner + you | the shared `forever-api-dump` skill |
 | 3. Sync-surface check | you | grep this repo for every changed name (below) |
-| 4. Behaviour | **owner** pastes `/run` lines; you judge them | the probe lines recorded with each `## Build` section of `docs/forever-api-notes.md` (from #2 on) |
-| 5. Bump PR | you | edits, tests, branch, PR (commit/push only when asked; never merge without approval) |
+| 4. Behaviour (Interface bump) | **owner** pastes `/run` lines; you judge them | the probe lines recorded with each `## Build` section of `docs/forever-api-notes.md` (from #2 on) |
+| 5. Interface PR | you | edits, tests, branch, PR (commit/push only when asked; never merge without approval) |
 
-If no dump exists for the new build, say so and stop — never bump on an unmeasured build.
+If no dump exists for the new build, say so and stop.
 
 ## 3. Sync-surface check
 
@@ -42,13 +51,14 @@ The dump proves shape, not behaviour. The `/run` lines recorded with the `## Bui
 lines are capped at 255 characters — anything longer belongs in a probe slash command, not chat.
 "It persisted" needs a **full client exit**, never a `/reload`.
 
-## 5. The bump PR
+## 5. The Interface PR
 
-Branch `build-<build>` from `main`:
+Branch `interface-<interface>` from `main`:
 
-1. `Core.lua` — `MEASURED_ON_BUILD = "<build>"` (silences the login warning).
-2. `tests/wow_stubs.lua` — `WoW.build = "<build>"` in `WoW.reset()` (`GetBuildInfo()` reads it;
-   don't hard-code the build in `GetBuildInfo`, the tests override `WoW.build`).
+1. `## Interface:` in `AltStableSync.toc`, `Plugins/Link/AltStableSyncLink.toc` and the probe's TOC.
+2. `tests/kit.pin` (`build=`, and a kit commit that has its data), and `tests/wow_stubs.lua`:
+   `WoW.build` in `WoW.reset()` and the Interface `GetBuildInfo()` returns (the tests override
+   `WoW.build`, so never hard-code the build there).
 3. `docs/forever-api-notes.md` — a `## Build <version>.<build>` section: the diff summary, the
    behaviour lines as pasted, the verdict.
 

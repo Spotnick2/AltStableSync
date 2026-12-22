@@ -1035,8 +1035,8 @@ offline while A saved three times) a plain fast-forward rather than a conflict.
   beta backups are inert on live. They stay as dead data, and cleanup is deferred. There is no
   file-level origin stamp (#11, retired unused): each entry's `provenance = { sourceChar, build }`
   records where it was last saved. A build or `WOW_PROJECT_ID` change alone never migrates, resets
-  or disables the catalog, and never writes game state (A42, `tests/test_flavour.lua`). The build
-  only selects the "not the measured build" warning. LibAccountSync keeps its own project and region
+  or disables the catalog, and never writes game state (A42, `tests/test_flavour.lua`), and
+  prints nothing (#124). LibAccountSync keeps its own project and region
   bookkeeping in the Link addon's store.
   `AltStableSyncChar` never travels; per-character files aren't copied, so every live character
   starts fresh.
